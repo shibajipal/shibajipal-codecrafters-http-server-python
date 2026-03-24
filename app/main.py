@@ -1,4 +1,4 @@
-import socket  # noqa: F401
+import socket as s# noqa: F401
 
 
 def main():
@@ -6,9 +6,11 @@ def main():
     print("Logs from your program will appear here!")
 
     
-    
-    server_socket = socket.create_server(("localhost", 4221), reuse_port=True)
-    server_socket.accept() # wait for client
+    print("hey")
+    server_socket = s.create_server(("localhost", 4221))
+    socket, address = server_socket.accept() # wait for client
+    print(f"connected successfully at {address}")
+    socket.send(b"HTTP/1.1 200 OK\r\n\r\n")
 
 
 if __name__ == "__main__":
