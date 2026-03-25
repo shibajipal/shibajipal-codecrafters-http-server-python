@@ -50,7 +50,7 @@ def router(socket):
     response_headers = {b"Content-Type": b"text/plain",
                         b"Content-Length": b""}
     
-    if b"content-encoding" in headers:
+    if b"accept-encoding" in headers:
         if headers[b"content-encoding"] == b"gzip":
             response_headers[b"Content-Encoding"] = b"gzip"
     response: bytes = b""
