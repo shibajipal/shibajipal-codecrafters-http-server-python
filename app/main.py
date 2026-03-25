@@ -11,9 +11,11 @@ def main():
     socket, address = server_socket.accept() # wait for client
     print(f"connected successfully at {address}")
     result = socket.recv(256).split(b" ")
-    
-    if result[1] == b"/":
+    method, path, = result[0], result[1]
+    if path == b"/":
         socket.send(b"HTTP/1.1 200 OK\r\n\r\n")
+    elif path.startswith(b"/echo/"):
+        socket.send(b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 3\r\n\r\nabc")
     else:
         socket.send(b"HTTP/1.1 404 Not Found\r\n\r\n")
         
