@@ -3,6 +3,8 @@ import threading
 import os
 import pathlib
 import argparse
+
+content_encoding_tokens = []
 def parse_headers(data: bytes):
     headers = {}
     header_lines = data.decode().split("\r\n")
@@ -31,7 +33,10 @@ def parse_files(socket, data, endpoint):
             socket.send(b"HTTP/1.1 201 Created\r\n\r\n")
             
             
-    
+def craft_response(request_line, headers, body):
+    header_line = b"\r\n".join(list(headers.keys())[x] + b": "+ list(headers.values())[x] for x in range(len(headers.keys())))
+    response = request_line + b"\r\n" + header_line + b"\r\n\r\n" + body
+    return response
 def parse_arguments():
     parser = argparse.ArgumentParser()
     parser.add_argument("--directory", required=False)
@@ -40,16 +45,29 @@ def router(socket):
     data = socket.recv(1024)
     result = data.split(b" ")
     method, path = result[0], result[1]
+    request_line = data.split(b"\r\n")[0]
     headers = parse_headers(data)
+    response_headers = {b"Content-Type": b"text/plain",
+                        b"Content-Length": b""}
+    
+    if b"content-encoding" in headers:
+        if headers[b"content-encoding"] == b"gzip":
+            response_headers[b"Content-Encoding"] = b"gzip"
     response: bytes = b""
     if path == b"/":
         socket.send(b"HTTP/1.1 200 OK\r\n\r\n")
     elif path.startswith(b"/echo/"):
         echo_str = path.split(b"/")[-1]
-        socket.send(b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: " + str(len(echo_str)).encode() + b"\r\n\r\n" + echo_str)
+        body = echo_str
+        response_headers[b"Content-Length"] =  str(len(echo_str)).encode()
+        response = craft_response(b"HTTP/1.1 200 OK", response_headers, body)
+        socket.send(response)
     elif path.startswith(b"/user-agent"):
-        agent_str = headers["user-agent"]
-        socket.send(b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: "+str(len(agent_str)).encode() + b"\r\n\r\n" + agent_str.encode())
+        agent_str = headers["user-agent"].encode()
+        body = agent_str
+        response_headers[b"Content-Length"] = str(len(agent_str)).encode()
+        response = craft_response(b"HTTP/1.1 200 OK", response_headers, body)
+        socket.send(response)
     elif path.startswith(b"/files/"):
         file_path = path.split(b"/", 2)[-1]
         parse_files(socket, data, file_path)
