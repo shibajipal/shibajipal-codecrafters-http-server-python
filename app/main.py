@@ -18,7 +18,7 @@ def parse_files(socket, endpoint):
     if local_file_path.exists:
         with open(local_file_path, "rb") as f:
             content = f.read()
-            socket.send(b"HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: " + str(len(content)).encode() + b"\r\n\r\n"+content.encode())
+            socket.send(b"HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: " + str(len(content)).encode() + b"\r\n\r\n"+content)
     else:
         socket.send(b"HTTP/1.1 404 Not Found\r\n\r\n")
 def parse_arguments():
