@@ -1,5 +1,7 @@
 import socket as s# noqa: F401
 import threading
+import os
+import pathlib
 def parse_headers(data: bytes):
     headers = {}
     header_lines = data.decode().split("\r\n")
@@ -8,9 +10,18 @@ def parse_headers(data: bytes):
             header, header_value = line.split(":", 1)
             headers[header.strip().lower()] = header_value.strip()
     return headers
-
+def parse_files(socket, endpoint):
+    
+    file_name = endpoint.decode("utf-8")
+    local_file_path = pathlib.Path(os.getcwd(), file_name)
+    if local_file_path.exists:
+        with open(local_file_path, "rb") as f:
+            content = f.read()
+            socket.send(b"HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: " + str(len(content)).encode() + b"\r\n\r\n"+content.encode())
+    else:
+        socket.send(b"HTTP/1.1 404 Not Found\r\n\r\n")
 def router(socket):
-    data = socket.recv(256)
+    data = socket.recv(1024)
     result = data.split(b" ")
     method, path = result[0], result[1]
     headers = parse_headers(data)
@@ -23,6 +34,9 @@ def router(socket):
     elif path.startswith(b"/user-agent"):
         agent_str = headers["user-agent"]
         socket.send(b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: "+str(len(agent_str)).encode() + b"\r\n\r\n" + agent_str.encode())
+    elif path.startswith(b"/files/"):
+        file_path = path.split("/", 2)[-1]
+        parse_files(socket, file_path)
     else:
         socket.send(b"HTTP/1.1 404 Not Found\r\n\r\n")    
         
