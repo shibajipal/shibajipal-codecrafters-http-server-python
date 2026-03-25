@@ -11,6 +11,7 @@ def main():
     socket, address = server_socket.accept() # wait for client
     print(f"connected successfully at {address}")
     result = socket.recv(256).split(b" ")
+    socket.send(b"HTTP/1.1 200 OK\r\n\r\n")
     if result[1] == "/":
         socket.send(b"HTTP/1.1 200 OK\r\n\r\n")
     else:
