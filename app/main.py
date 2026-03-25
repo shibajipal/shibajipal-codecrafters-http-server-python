@@ -15,8 +15,8 @@ def main():
     if path == b"/":
         socket.send(b"HTTP/1.1 200 OK\r\n\r\n")
     elif path.startswith(b"/echo/"):
-        
-        socket.send(b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length:",str(len(path.split(b"/")[-1])).encode(),"\r\n\r\n" + str(path.split(b"/")[-1]).encode())
+        echo_str = path.split(b"/")[-1]
+        socket.send(b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: " + str(len(echo_str)).enocde() + b"\r\n\r\n" + echo_str.encode())
     else:
         socket.send(b"HTTP/1.1 404 Not Found\r\n\r\n")
         
