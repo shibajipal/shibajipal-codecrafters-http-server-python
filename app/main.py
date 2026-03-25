@@ -17,9 +17,10 @@ def main():
     server_socket = s.create_server(("localhost", 4221))
     socket, address = server_socket.accept() # wait for client
     print(f"connected successfully at {address}")
-    result = socket.recv(256).split(b" ")
+    data = socket.recv(256)
+    result = data.split(b" ")
     method, path = result[0], result[1]
-    headers = parse_headers(result)
+    headers = parse_headers(data)
     if path == b"/":
         socket.send(b"HTTP/1.1 200 OK\r\n\r\n")
     elif path.startswith(b"/echo/"):
