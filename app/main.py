@@ -73,6 +73,7 @@ def router(socket):
         parse_files(socket, data, file_path)
     else:
         socket.send(b"HTTP/1.1 404 Not Found\r\n\r\n")    
+    print(response_headers)
     print(response)
     socket.close()
 def main():
