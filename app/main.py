@@ -92,7 +92,7 @@ def router(socket):
             socket.send(b"HTTP/1.1 404 Not Found\r\n\r\n")    
         print(response_headers)
         print(response)
-        socket.close()
+        
 def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!")
