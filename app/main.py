@@ -35,8 +35,8 @@ def main():
     print("hey")
     server_socket = s.create_server(("localhost", 4221))
     while True:
-        print(f"connected successfully at {address}")
         socket, address = server_socket.accept() # wait for client
+        print(f"connected successfully at {address}")
         threading.Thread(target=router, args=(s,)).start()
         
     
