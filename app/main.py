@@ -3,6 +3,7 @@ import threading
 import os
 import pathlib
 import argparse
+import gzip
 
 content_encoding_tokens = []
 def parse_headers(data: bytes):
@@ -35,13 +36,19 @@ def parse_files(socket, data, endpoint):
             
 def craft_response(request_line, headers, body):
     header_line = b"\r\n".join(list(headers.keys())[x] + b": "+ list(headers.values())[x] for x in range(len(headers.keys())))
+    
+        
     response = request_line + b"\r\n" + header_line + b"\r\n\r\n" + body
     return response
+def compress(body):
+    body = gzip.compress(body)
+    return body
 def parse_arguments():
     parser = argparse.ArgumentParser()
     parser.add_argument("--directory", required=False)
     return parser.parse_args()
 def router(socket):
+    gzip = False
     data = socket.recv(1024)
     result = data.split(b" ")
     method, path = result[0], result[1]
@@ -57,19 +64,24 @@ def router(socket):
             encoding_schemes = headers["accept-encoding"].split(", ")
             if "gzip" in encoding_schemes:
                 response_headers[b"Content-Encoding"] = b"gzip"
+                gzip = True
     response: bytes = b""
     if path == b"/":
         socket.send(b"HTTP/1.1 200 OK\r\n\r\n")
     elif path.startswith(b"/echo/"):
         echo_str = path.split(b"/")[-1]
         body = echo_str
-        response_headers[b"Content-Length"] =  str(len(echo_str)).encode()
+        if gzip:
+            body = compress(body)
+        response_headers[b"Content-Length"] =  str(len(body)).encode()
         response = craft_response(b"HTTP/1.1 200 OK", response_headers, body)
         socket.send(response)
     elif path.startswith(b"/user-agent"):
         agent_str = headers["user-agent"].encode()
         body = agent_str
-        response_headers[b"Content-Length"] = str(len(agent_str)).encode()
+        if gzip:
+            body = compress(body)
+        response_headers[b"Content-Length"] = str(len(body)).encode()
         response = craft_response(b"HTTP/1.1 200 OK", response_headers, body)
         socket.send(response)
     elif path.startswith(b"/files/"):
