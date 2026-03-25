@@ -27,7 +27,7 @@ def parse_files(socket, data, endpoint):
             socket.send(b"HTTP/1.1 404 Not Found\r\n\r\n")
     elif method == b"POST":
         with open(local_file_path, "wb") as f:
-            f.writelines(body)
+            f.write(body)
             socket.send(b"HTTP/1.1 201 Created\r\n\r\n")
             
             
