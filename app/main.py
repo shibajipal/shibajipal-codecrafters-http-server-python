@@ -35,7 +35,7 @@ def router(socket):
         agent_str = headers["user-agent"]
         socket.send(b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: "+str(len(agent_str)).encode() + b"\r\n\r\n" + agent_str.encode())
     elif path.startswith(b"/files/"):
-        file_path = path.split("/", 2)[-1]
+        file_path = path.split(b"/", 2)[-1]
         parse_files(socket, file_path)
     else:
         socket.send(b"HTTP/1.1 404 Not Found\r\n\r\n")    
