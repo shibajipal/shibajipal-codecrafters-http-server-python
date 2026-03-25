@@ -12,7 +12,7 @@ def parse_headers(data: bytes):
             headers[header.strip().lower()] = header_value.strip()
     return headers
 def parse_files(socket, data, endpoint):
-    print(data.split("\r\n"))
+    print(data.split(b"\r\n"))
     method = data.split(b"\r\n")[0].split(b" ")[0]
     body = data.split(b"\r\n")[-1]
     file_name = endpoint.decode("utf-8")
