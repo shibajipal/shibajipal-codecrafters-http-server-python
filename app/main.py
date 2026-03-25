@@ -15,6 +15,7 @@ def parse_files(socket, data, endpoint):
     print(data.split(b"\r\n"))
     method = data.split(b"\r\n")[0].split(b" ")[0]
     body = data.split(b"\r\n")[-1]
+    print(body)
     file_name = endpoint.decode("utf-8")
     local_file_path = pathlib.Path(os.getcwd(), file_name)
     if method == b"GET":
