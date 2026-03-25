@@ -47,6 +47,7 @@ def router(socket):
     method, path = result[0], result[1]
     request_line = data.split(b"\r\n")[0]
     headers = parse_headers(data)
+    print(headers)
     response_headers = {b"Content-Type": b"text/plain",
                         b"Content-Length": b""}
     
