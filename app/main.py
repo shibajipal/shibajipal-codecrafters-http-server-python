@@ -6,7 +6,7 @@ def parse_headers(data):
     for line in header_lines:
         if ":" in line:
             header, header_value = line.split(":", 1)
-            headers[header.strip().lower()] = header_value
+            headers[header.strip().lower()] = header_value.strip()
     return headers
 def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
