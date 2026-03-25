@@ -50,6 +50,7 @@ def parse_arguments():
 def router(socket):
     while True:
         gzip = False
+        close = False
         data = socket.recv(1024)
         result = data.split(b" ")
         method, path = result[0], result[1]
@@ -66,6 +67,10 @@ def router(socket):
                 if "gzip" in encoding_schemes:
                     response_headers[b"Content-Encoding"] = b"gzip"
                     gzip = True
+        if "connection" in headers:
+            if headers["connection"] == "close":
+                response_headers[b"Connection"] = b"close"
+                close = True
         response: bytes = b""
         if path == b"/":
             socket.send(b"HTTP/1.1 200 OK\r\n\r\n")
@@ -92,7 +97,8 @@ def router(socket):
             socket.send(b"HTTP/1.1 404 Not Found\r\n\r\n")    
         print(response_headers)
         print(response)
-        
+        if close:
+            socket.close()
 def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!")
