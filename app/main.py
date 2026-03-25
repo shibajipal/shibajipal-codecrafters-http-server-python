@@ -14,7 +14,7 @@ def parse_headers(data: bytes):
 def parse_files(socket, endpoint):
     
     file_name = endpoint.decode("utf-8")
-    local_file_path = pathlib.Path(os.getcwd(), "/tmp", file_name)
+    local_file_path = pathlib.Path(os.getcwd(), file_name)
     if local_file_path.exists:
         with open(local_file_path, "rb") as f:
             content = f.read()
