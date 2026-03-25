@@ -11,16 +11,25 @@ def parse_headers(data: bytes):
             header, header_value = line.split(":", 1)
             headers[header.strip().lower()] = header_value.strip()
     return headers
-def parse_files(socket, endpoint):
-    
+def parse_files(socket, data, endpoint):
+    method = data.split(b"\r\n")[0].split(b" ")[0]
+    body = data.split(b"\r\n")[-1]
     file_name = endpoint.decode("utf-8")
     local_file_path = pathlib.Path(os.getcwd(), file_name)
-    if local_file_path.exists():
-        with open(local_file_path, "rb") as f:
-            content = f.read()
-            socket.send(b"HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: " + str(len(content)).encode() + b"\r\n\r\n"+content)
-    else:
-        socket.send(b"HTTP/1.1 404 Not Found\r\n\r\n")
+    if method == b"GET":
+        if local_file_path.exists():
+            with open(local_file_path, "rb") as f:
+                content = f.read()
+                socket.send(b"HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: " + str(len(content)).encode() + b"\r\n\r\n"+content)
+        else:
+            socket.send(b"HTTP/1.1 404 Not Found\r\n\r\n")
+    elif method == b"POST":
+        with open(local_file_path, "wb") as f:
+            f.writelines(body)
+            socket.send(b"HTTP/1.1 201 Created\r\n\r\n")
+            
+            
+    
 def parse_arguments():
     parser = argparse.ArgumentParser()
     parser.add_argument("--directory", required=False)
@@ -41,7 +50,7 @@ def router(socket):
         socket.send(b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: "+str(len(agent_str)).encode() + b"\r\n\r\n" + agent_str.encode())
     elif path.startswith(b"/files/"):
         file_path = path.split(b"/", 2)[-1]
-        parse_files(socket, file_path)
+        parse_files(socket, data, file_path)
     else:
         socket.send(b"HTTP/1.1 404 Not Found\r\n\r\n")    
         
