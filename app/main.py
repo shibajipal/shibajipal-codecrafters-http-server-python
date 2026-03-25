@@ -15,7 +15,7 @@ def parse_files(socket, endpoint):
     
     file_name = endpoint.decode("utf-8")
     local_file_path = pathlib.Path(os.getcwd(), file_name)
-    if local_file_path.exists:
+    if local_file_path.exists():
         with open(local_file_path, "rb") as f:
             content = f.read()
             socket.send(b"HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: " + str(len(content)).encode() + b"\r\n\r\n"+content)
