@@ -2,6 +2,7 @@ import socket as s# noqa: F401
 import threading
 import os
 import pathlib
+import argparse
 def parse_headers(data: bytes):
     headers = {}
     header_lines = data.decode().split("\r\n")
@@ -20,6 +21,10 @@ def parse_files(socket, endpoint):
             socket.send(b"HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: " + str(len(content)).encode() + b"\r\n\r\n"+content.encode())
     else:
         socket.send(b"HTTP/1.1 404 Not Found\r\n\r\n")
+def parse_arguments():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--directory", required=False)
+    return parser.parse_args()
 def router(socket):
     data = socket.recv(1024)
     result = data.split(b" ")
@@ -47,6 +52,10 @@ def main():
 
     
     print("hey")
+    args = parse_arguments()
+    directory = args.directory
+    if directory:
+        os.chdir(directory)
     server_socket = s.create_server(("localhost", 4221))
     while True:
         socket, address = server_socket.accept() # wait for client
