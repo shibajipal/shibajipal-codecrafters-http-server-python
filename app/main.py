@@ -12,7 +12,7 @@ def main():
     print(f"connected successfully at {address}")
     result = socket.recv(256).split(b" ")
     socket.send(b"HTTP/1.1 200 OK\r\n\r\n")
-    if result[1] == "/":
+    if result[1] == b"/":
         socket.send(b"HTTP/1.1 200 OK\r\n\r\n")
     else:
         socket.send(b"HTTP/1.1 404 Not Found\r\n\r\n")
