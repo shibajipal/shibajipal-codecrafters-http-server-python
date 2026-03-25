@@ -48,50 +48,51 @@ def parse_arguments():
     parser.add_argument("--directory", required=False)
     return parser.parse_args()
 def router(socket):
-    gzip = False
-    data = socket.recv(1024)
-    result = data.split(b" ")
-    method, path = result[0], result[1]
-    request_line = data.split(b"\r\n")[0]
-    headers = parse_headers(data)
-    print(headers)
-    response_headers = {b"Content-Type": b"text/plain",
-                        b"Content-Length": b""}
-    
-    if "accept-encoding" in headers:
+    while True:
+        gzip = False
+        data = socket.recv(1024)
+        result = data.split(b" ")
+        method, path = result[0], result[1]
+        request_line = data.split(b"\r\n")[0]
+        headers = parse_headers(data)
+        print(headers)
+        response_headers = {b"Content-Type": b"text/plain",
+                            b"Content-Length": b""}
         
-        if headers["accept-encoding"]:
-            encoding_schemes = headers["accept-encoding"].split(", ")
-            if "gzip" in encoding_schemes:
-                response_headers[b"Content-Encoding"] = b"gzip"
-                gzip = True
-    response: bytes = b""
-    if path == b"/":
-        socket.send(b"HTTP/1.1 200 OK\r\n\r\n")
-    elif path.startswith(b"/echo/"):
-        echo_str = path.split(b"/")[-1]
-        body = echo_str
-        if gzip:
-            body = compress(body)
-        response_headers[b"Content-Length"] =  str(len(body)).encode()
-        response = craft_response(b"HTTP/1.1 200 OK", response_headers, body)
-        socket.send(response)
-    elif path.startswith(b"/user-agent"):
-        agent_str = headers["user-agent"].encode()
-        body = agent_str
-        if gzip:
-            body = compress(body)
-        response_headers[b"Content-Length"] = str(len(body)).encode()
-        response = craft_response(b"HTTP/1.1 200 OK", response_headers, body)
-        socket.send(response)
-    elif path.startswith(b"/files/"):
-        file_path = path.split(b"/", 2)[-1]
-        parse_files(socket, data, file_path)
-    else:
-        socket.send(b"HTTP/1.1 404 Not Found\r\n\r\n")    
-    print(response_headers)
-    print(response)
-    socket.close()
+        if "accept-encoding" in headers:
+            
+            if headers["accept-encoding"]:
+                encoding_schemes = headers["accept-encoding"].split(", ")
+                if "gzip" in encoding_schemes:
+                    response_headers[b"Content-Encoding"] = b"gzip"
+                    gzip = True
+        response: bytes = b""
+        if path == b"/":
+            socket.send(b"HTTP/1.1 200 OK\r\n\r\n")
+        elif path.startswith(b"/echo/"):
+            echo_str = path.split(b"/")[-1]
+            body = echo_str
+            if gzip:
+                body = compress(body)
+            response_headers[b"Content-Length"] =  str(len(body)).encode()
+            response = craft_response(b"HTTP/1.1 200 OK", response_headers, body)
+            socket.send(response)
+        elif path.startswith(b"/user-agent"):
+            agent_str = headers["user-agent"].encode()
+            body = agent_str
+            if gzip:
+                body = compress(body)
+            response_headers[b"Content-Length"] = str(len(body)).encode()
+            response = craft_response(b"HTTP/1.1 200 OK", response_headers, body)
+            socket.send(response)
+        elif path.startswith(b"/files/"):
+            file_path = path.split(b"/", 2)[-1]
+            parse_files(socket, data, file_path)
+        else:
+            socket.send(b"HTTP/1.1 404 Not Found\r\n\r\n")    
+        print(response_headers)
+        print(response)
+        socket.close()
 def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!")
@@ -102,8 +103,8 @@ def main():
     directory = args.directory
     if directory:
         os.chdir(directory)
+    server_socket = s.create_server(("localhost", 4221))
     while True:
-        server_socket = s.create_server(("localhost", 4221))
         socket, address = server_socket.accept() # wait for client
         print(f"connected successfully at {address}")
         threading.Thread(target=router, args=(socket,)).start()
